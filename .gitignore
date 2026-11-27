@@ -1,0 +1,62 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Production builds
+dist/
+client/dist/
+dist-ssr/
+build/
+
+# Environment and Local Secrets
+.env
+.env.local
+.env.*.local
+*.local
+server/.env
+client/.env
+
+# Service accounts & private credentials
+*serviceAccountKey*.json
+*credentials*.json
+*.pem
+*.key
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+# More env variants (.env.production, .env.development, etc.)
+.env.*
+!.env.example
+
+# Firebase service-account keys use this naming pattern, which your rules miss
+*firebase-adminsdk*.json
+*-adminsdk-*.json
+
+# Firebase local cache and debug files
+.firebase/
+firebase-debug.log*
+firestore-debug.log
+ui-debug.log
+
+# Misc build/test output
+coverage/
+*.tsbuildinfo

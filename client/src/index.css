@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --color-space-950: #06090e;
+  --color-space-900: #0b0f17;
+  --color-space-850: #0f1724;
+  --color-space-800: #141d2e;
+  --color-space-700: #1c293e;
+  --color-space-600: #283955;
+  --color-space-500: #3a5078;
+
+  --color-hud-cyan: #00e5ff;
+  --color-hud-teal: #00f5d4;
+  --color-hud-amber: #ffab00;
+  --color-hud-red: #ff3d71;
+  --color-hud-rose: #f43f5e;
+  --color-hud-green: #00e676;
+  --color-hud-blue: #2979ff;
+  --color-hud-purple: #a855f7;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #06090e;
+  color: #f1f5f9;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.05) 0%, transparent 75%),
+    radial-gradient(circle at 85% 30%, rgba(41, 121, 255, 0.04) 0%, transparent 60%),
+    linear-gradient(to bottom, #06090e, #0b0f17);
+  min-height: 100vh;
+}
+
+/* Custom NASA/Cockpit HUD styling */
+.hud-panel {
+  background: rgba(15, 23, 36, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(58, 80, 120, 0.35);
+  box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.hud-panel-active {
+  border-color: rgba(0, 229, 255, 0.6);
+  box-shadow: 0 0 20px -3px rgba(0, 229, 255, 0.25), inset 0 1px 0 rgba(0, 229, 255, 0.2);
+}
+
+.hud-grid {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090d14;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
