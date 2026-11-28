@@ -215,9 +215,26 @@ LICENSE              Apache 2.0
 
 ## 📸 Screenshots
 
+### 1. Mission Control Console & Emergency Detection
+![Mission Control Console](docs/title.png)
+
+### 2. Cloud Hybrid Inference (Gemini 2.5 Flash Lite)
 ![Cloud Hybrid Inference](docs/cloud_inference.png)
-![Consequence Simulator](docs/consequence_simulator.png)
+
+### 3. On-Device Autonomous Inference (Gemini Nano Built-In)
+![On-Device Gemini Nano Inference](docs/on_device_inference.png)
+
+### 4. Tri-Future Comparative Analysis (A vs B vs C)
 ![Tri-Future Comparison](docs/tri_future_comparison.png)
+
+### 5. 180-Minute Differential Consequence Simulator
+![Consequence Simulator](docs/consequence_simulator.png)
+
+### 6. Transparent Local Rules Fallback
+![Transparent Local Rules Fallback](docs/honest_fallback.png)
+
+### 7. MissionMind System Architecture
+![MissionMind Architecture](docs/architecture.png)
 
 ## 📄 License
 
