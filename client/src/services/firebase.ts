@@ -29,7 +29,13 @@ const firebaseConfig = {
 };
 
 // Enable App Check debug token for testing when real keys are present
-const isRealFirebaseApiKey = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("your-") && !firebaseConfig.apiKey.includes("key") && firebaseConfig.apiKey.startsWith("AIzaSy"));
+export const isRealFirebaseApiKey = Boolean(
+  firebaseConfig.apiKey &&
+  !firebaseConfig.apiKey.includes("your-") &&
+  !firebaseConfig.apiKey.includes("key") &&
+  firebaseConfig.apiKey.startsWith("AIzaSy") &&
+  firebaseConfig.projectId !== "your-project-id"
+);
 if (typeof window !== 'undefined' && isRealFirebaseApiKey) {
   (window as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 }

@@ -18,6 +18,7 @@ import { getAI, getGenerativeModel, InferenceMode, InferenceSource } from 'fireb
 export { InferenceMode, InferenceSource };
 import {
   app,
+  isRealFirebaseApiKey,
   getAppCheckToken,
   checkOnDeviceNanoAvailability,
   setHybridMode as setFirebaseHybridMode,
@@ -389,34 +390,39 @@ async function executeCloudGemini(
 
   // Cloud Quota & Budget Protection: Throttling & Session Cap
   const now = performance.now();
-  if (now - lastCloudRequestTime < MIN_CLOUD_REQUEST_INTERVAL_MS) {
-    throw new Error('CLOUD_RATE_LIMITED: Cooldown active (<1.5s) to protect API quota. Fallback to local reasoning.');
+  const timeSinceLast = now - lastCloudRequestTime;
+  if (timeSinceLast < MIN_CLOUD_REQUEST_INTERVAL_MS) {
+    // Gracefully await the short debounce cooldown (<1.5s) instead of aborting cloud connection
+    await new Promise(r => setTimeout(r, MIN_CLOUD_REQUEST_INTERVAL_MS - timeSinceLast));
   }
   if (cloudRequestsThisSession >= MAX_CLOUD_REQUESTS_PER_SESSION) {
     throw new Error('CLOUD_BUDGET_CAP: Session limit reached (60 requests) to protect project quota. Fallback to local reasoning.');
   }
-  lastCloudRequestTime = now;
+  lastCloudRequestTime = performance.now();
   cloudRequestsThisSession++;
 
   const startTime = performance.now();
   let explanationData: Partial<AIExplanation> | null = null;
 
   // 1. Primary Client Path: Official Firebase AI Logic SDK (firebase/ai)
-  try {
-    const cloudModel = getFirebaseAIModel(InferenceMode.PREFER_IN_CLOUD);
-    if (cloudModel) {
-      const prompt = `Spacecraft Emergency: ${scenario.name}. Subsystem: ${scenario.system}. Selected Option: Option ${option.id} (${option.name}). Projected Min: ${sim.keyMetrics.minimumProjected} ${sim.primaryMetric.unit}. Safety: ${sim.crewSafetyScore ?? option.crewSafetyScore}%. Question: ${query || "Assess downstream consequences"}`;
-      const res = await cloudModel.generateContent(prompt);
-      const text = res.response.text();
-      if (text && text.length > 20) {
-        explanationData = {
-          directAnswer: text,
-          executionDevice: 'Cloud Gemini 2.5 Flash Lite (via Firebase AI Logic SDK)'
-        };
+  // Only attempt live Vertex AI network dispatch if real Firebase credentials are provisioned in client/.env
+  if (isRealFirebaseApiKey) {
+    try {
+      const cloudModel = getFirebaseAIModel(InferenceMode.PREFER_IN_CLOUD);
+      if (cloudModel) {
+        const prompt = `Spacecraft Emergency: ${scenario.name}. Subsystem: ${scenario.system}. Selected Option: Option ${option.id} (${option.name}). Projected Min: ${sim.keyMetrics.minimumProjected} ${sim.primaryMetric.unit}. Safety: ${sim.crewSafetyScore ?? option.crewSafetyScore}%. Question: ${query || "Assess downstream consequences"}`;
+        const res = await cloudModel.generateContent(prompt);
+        const text = res.response.text();
+        if (text && text.length > 20) {
+          explanationData = {
+            directAnswer: text,
+            executionDevice: 'Cloud Gemini 2.5 Flash Lite (via Firebase AI Logic SDK)'
+          };
+        }
       }
+    } catch (sdkErr: any) {
+      console.info('[Firebase AI Logic SDK] Direct SDK in-cloud call caught/bypassed:', sdkErr.message);
     }
-  } catch (sdkErr: any) {
-    console.info('[Firebase AI Logic SDK] Direct SDK in-cloud call caught/bypassed:', sdkErr.message);
   }
 
   // 2. Auxiliary Developer Proxy Path: /api/explain (when running with local Node backend server)

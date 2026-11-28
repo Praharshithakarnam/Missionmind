@@ -71,7 +71,7 @@ export const App: React.FC = () => {
       if (list && list.length > 0) {
         setScenarios(list);
         const active = list.find(s => s.id === 'pressure-loss') || list[0];
-        setActiveScenario(active);
+        setActiveScenario(prev => (prev.id === active.id ? prev : active));
       }
       setHybridStatus(status);
       setRemoteConfig(config);
