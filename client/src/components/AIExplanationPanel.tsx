@@ -134,7 +134,7 @@ export const AIExplanationPanel: React.FC<AIExplanationPanelProps> = ({
           <div className="flex items-center gap-2">
             {explanation.networkBlocked ? (
               <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/40">
-                ZERO NETWORK BYTES (OFFLINE AUTONOMOUS)
+                NETWORK-INDEPENDENT LOCAL INFERENCE
               </span>
             ) : (
               <span className="text-[10px] text-sky-400 font-bold bg-sky-950/60 px-2 py-0.5 rounded border border-sky-500/40">

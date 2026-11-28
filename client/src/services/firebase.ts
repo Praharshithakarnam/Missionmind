@@ -17,18 +17,19 @@ import { getRemoteConfig, fetchAndActivate, getValue } from 'firebase/remote-con
 import { getAuth } from 'firebase/auth';
 import type { FirebaseHybridAIStatus, AstronautProfile, RemoteConfigOverrides, Scenario, ScenarioOption, SimulationResult } from '../types';
 
-// Default Firebase configuration for MissionMind Spaceflight Telemetry
+// Firebase configuration for MissionMind Spaceflight Telemetry (configured via client/.env)
+const env = (import.meta as any).env || {};
 const firebaseConfig = {
-  apiKey: "AIzaSyMissionMindSpaceflightHybridAI2026Key",
-  authDomain: "missionmind-hybrid-ai.firebaseapp.com",
-  projectId: "missionmind-hybrid-ai",
-  storageBucket: "missionmind-hybrid-ai.appspot.com",
-  messagingSenderId: "108420428900",
-  appId: "1:108420428900:web:9f8a3c4b12d5e6f7a8b9c0"
+  apiKey: env.VITE_FIREBASE_API_KEY || "your-web-api-key",
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || "your-project.firebaseapp.com",
+  projectId: env.VITE_FIREBASE_PROJECT_ID || "your-project-id",
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "your-project.appspot.com",
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "your-sender-id",
+  appId: env.VITE_FIREBASE_APP_ID || "your-app-id"
 };
 
 // Enable App Check debug token for testing when real keys are present
-const isRealFirebaseApiKey = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("Key") && firebaseConfig.apiKey.startsWith("AIzaSy"));
+const isRealFirebaseApiKey = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("your-") && !firebaseConfig.apiKey.includes("key") && firebaseConfig.apiKey.startsWith("AIzaSy"));
 if (typeof window !== 'undefined' && isRealFirebaseApiKey) {
   (window as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 }
@@ -328,7 +329,7 @@ export async function executeHybridInference(
       directAnswer = `Option B carries elevated risk (${option.confidenceLevel} confidence) because it relies on active crew intervention during an evolving emergency. Critical pressure decays to ${sim.keyMetrics.minimumProjected} ${sim.primaryMetric.unit} before containment.`;
       criticalWindowWarning = "CRITICAL WINDOW: T+15m to T+35m requires pressurized suit operation in declining ambient pressure.";
     } else if (lowerQ.includes("abort") || lowerQ.includes("return") || lowerQ.includes("option c")) {
-      directAnswer = "Option C guarantees crew survival by transferring to the CRV capsule (101.3 kPa independent environment), but requires abandoning the station orbital asset. De-orbit trajectory constraints mandate commit within 90 minutes.";
+      directAnswer = "Option C prioritizes crew survival by transferring to the CRV capsule (101.3 kPa independent environment), but requires abandoning the station orbital asset. De-orbit trajectory constraints mandate commit within 90 minutes.";
     } else if (lowerQ.includes("assumption") || lowerQ.includes("risk") || lowerQ.includes("confidence") || lowerQ.includes("invalidate")) {
       directAnswer = `The simulation for ${option.name} depends on ${option.assumptions.length} verified physical assumptions. The most vulnerable assumption is: "${option.assumptions[0]}". If this assumption breaks, model variance expands by ±35% and invalidates survival margins.`;
     } else {

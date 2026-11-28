@@ -269,7 +269,7 @@ Explain trade-offs, critical windows, and assumptions strictly based on these va
     }
   }
 
-  // High-fidelity aerospace local reasoning (zero-network guarantee)
+  // High-fidelity aerospace local reasoning (network-independent fallback)
   let comparisonNote = "";
   let criticalWindowWarning = "";
   let rankingChangeExplanation = "";
@@ -292,7 +292,7 @@ Explain trade-offs, critical windows, and assumptions strictly based on these va
     directAnswer = `Option B carries elevated risk (${option.confidenceLevel} confidence) because it relies on active crew intervention during an evolving emergency. Critical pressure decays to ${sim.keyMetrics.minimumProjected} ${sim.primaryMetric.unit} before containment.`;
     criticalWindowWarning = "CRITICAL WINDOW: T+15m to T+35m requires pressurized suit operation in declining ambient pressure.";
   } else if (lowerQ.includes("abort") || lowerQ.includes("return") || lowerQ.includes("option c")) {
-    directAnswer = "Option C guarantees crew survival by transferring to the CRV capsule (101.3 kPa independent environment), but requires abandoning the station orbital asset. De-orbit trajectory constraints mandate commit within 90 minutes.";
+    directAnswer = "Option C prioritizes crew survival by transferring to the CRV capsule (101.3 kPa independent environment), but requires abandoning the station orbital asset. De-orbit trajectory constraints mandate commit within 90 minutes.";
   } else if (lowerQ.includes("assumption") || lowerQ.includes("risk") || lowerQ.includes("confidence") || lowerQ.includes("invalidate")) {
     directAnswer = `The simulation for ${option.name} depends on ${option.assumptions.length} verified physical assumptions. The most vulnerable assumption is: "${option.assumptions[0]}". If this assumption breaks, model variance expands by ±35% and invalidates survival margins.`;
   } else {

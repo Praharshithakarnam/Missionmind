@@ -1,175 +1,224 @@
-# 🚀 MissionMind — Hybrid Spaceflight Emergency Decision Support
+# 🚀 MissionMind: Hybrid Spaceflight Emergency Decision Support
 ### *See the consequences. Make the decision.*
-**Gen AI Crew Decision-Support System powered by Firebase AI Logic Hybrid Inference**  
-*Built for the **Google #BuildHybridAI 2026 Hackathon** — Web (Chrome) & Cloud*
+
+A decision-support console that projects the consequences of each emergency option before the crew commits, powered by Firebase AI Logic hybrid inference (Gemini Nano on-device + Gemini in the cloud).
+
+Built for the **Google #BuildHybridAI 2026 Hackathon**. Platform: **Web (Chrome)**.
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Hackathon](https://img.shields.io/badge/%23BuildHybridAI-2026-orange)](https://firebasehybridaihackathon.devpost.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-AI_Logic_%26_Suite-FFCA28?logo=firebase)](https://firebase.google.com/docs/ai-logic)
 
+- **🌐 Live Demo:** *(coming soon after deployment — no setup needed)*
+- **🎥 Demo Video (YouTube):** *(coming soon)*
+- **🏆 Devpost Submission:** *(coming soon)*
+
 > [!NOTE]
-> **Prototype Disclaimer:** MissionMind is a prototype decision-support research interface built for the #BuildHybridAI 2026 Hackathon, designed to explore hybrid AI architectures for crew autonomy. It is not operational spaceflight software.
+> **Prototype Disclaimer:** MissionMind is an experimental decision-support prototype built for a hackathon. Telemetry is simulated and the flight rules are illustrative. It is not certified flight software and must not be used for real spaceflight or life-critical operations.
 
 ---
 
-## 🛰 The Problem & The Hybrid AI Solution
+## 🛰 The Problem
 
-During human spaceflight emergencies (such as rapid cabin depressurization, EPS power bus short circuits, or thermal cooling runaway), astronauts face high-stress, time-compressed situations. Crews do not lack standard checklist steps—**they lack foresight into the downstream consequences and physical trade-offs of parallel contingency actions**.
+In a spaceflight emergency (rapid cabin depressurization, a power bus fault, a thermal loop failure), the crew usually has checklists. What they lack is time to answer: **"What happens next if we choose option A, B or C?"**
 
-### Why Hybrid Inference is Mandatory for Deep Space:
-1. **Orbital Occultation & Interplanetary Delay**: During lunar far-side passes, atmospheric entry ionization blackouts, or Mars transits (with 4 to 22-minute light-speed delays each way), **cloud-only AI is completely impossible**.
-2. **On-Device (Gemini Nano in Chrome built-in AI)**: Using the **Firebase AI Logic Hybrid Inference SDK (`firebase/ai`)**, MissionMind executes consequence explanation, trade-off analysis, and operational assumption auditing **locally on-device** with 0 network bytes and air-gapped autonomy.
-3. **Cloud Intelligence (Gemini 2.5 Flash Lite via Firebase AI Logic)**: When high-gain telemetry links (TDRSS or Deep Space Network) are nominal, Firebase AI Logic seamlessly routes complex multi-variable telemetry and mission history to Cloud Gemini.
-4. **Decoupled Architecture**: Generative AI **never** calculates or invents spacecraft physics. A deterministic differential equation engine computes physical futures ($T+0\text{m}$ to $T+180\text{m}$), and Firebase AI Logic explains the projected numbers, trade-offs, and critical assumptions to the crew.
+MissionMind turns emergency response from *"what should we do?"* into *"what could happen if we do this?"*
 
 ---
 
-## 🏆 #BuildHybridAI 2026 Requirements Compliance Matrix
+## ⚡ Why Hybrid Inference Matters Here
 
-| Requirement | Implementation in MissionMind | Runtime Source File |
+Connectivity in space is intermittent: far-side lunar passes, atmospheric re-entry blackouts, and long light-speed delays on interplanetary routes (roughly 3 to 22 minutes each way for Mars). A cloud-only assistant is unreliable exactly when it is needed most.
+
+| Situation | Route | Model |
 |---|---|---|
-| **Firebase AI Logic SDK** | Uses official `firebase/ai` (`getAI`, `getGenerativeModel`, `InferenceMode`, `InferenceSource`) directly in client. | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts) |
-| **Real Hybrid Inference** | Defaults to `PREFER_IN_CLOUD` when online; switches dynamically to `ONLY_ON_DEVICE` on comms loss or network sever. | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts#L41-L64) |
-| **Actual Inference Source** | Renders actual `inferenceSource` (`Gemini Nano — On Device` only when Nano executes; `Local rules fallback (Gemini Nano unavailable)` if model not ready in Chrome; `Gemini — Cloud` when online). | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts#L288-L372) |
-| **Communication Loss Fallback** | Dual trigger: Interactive in-app demo toggle + Real physical network offline detection via `navigator.onLine`. | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts#L107-L120) |
-| **Current Models** | **Gemini Nano (Chrome built-in)** for on-device; **Gemini 2.5 Flash Lite** for cloud. | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts#L58) |
-| **Firebase App Check** | Genuine client app attestation (`X-Firebase-AppCheck`) securing Cloud Gemini and Firestore calls; non-enforcing in demo mode. | [`client/src/services/firebase.ts`](client/src/services/firebase.ts#L39-L53) |
-| **Firebase Remote Config** | Ground control dynamically pushes safety margins (`min_critical_pressure_kpa: 55.0`, `nominal_pressure_kpa: 101.3`). | [`client/src/services/firebase.ts`](client/src/services/firebase.ts#L58-L69) |
-| **Firebase Firestore** | Incident Black Box recorder logging crew decisions, safety deltas, and astronaut credentials. | [`client/src/services/firebase.ts`](client/src/services/firebase.ts#L109-L129) |
-| **Firebase Auth** | Authenticates astronaut commander session (`CDR. Alex Vance`) and validates Level 4 command clearance. | [`client/src/services/firebase.ts`](client/src/services/firebase.ts#L75-L105) |
-| **Spend & Quota Protection** | 60-call session cap + 1.5s cooldown + Google Cloud 15 RPM quota on Vertex AI in Firebase (`firebasevertexai.googleapis.com`). | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts#L40-L46) |
-| **Open Source License** | Licensed under the **Apache License 2.0**. | [`LICENSE`](LICENSE) |
+| **Link available** | Cloud | Gemini 2.5 Flash Lite via Firebase AI Logic |
+| **Link lost (simulated or real)** | On-device | Gemini Nano (Chrome built-in AI) via Firebase AI Logic |
+| **Nano not available on this machine** | Local fallback | Clearly labeled rules engine (not AI) |
+
+Gemini never calculates the physics. A deterministic Runge-Kutta engine computes each future (T+0 to T+180 min). The AI only receives those numbers and explains the trade-offs, assumptions, and ranking changes. This avoids hallucinated physical values.
 
 ---
 
-## 🏛 The MissionMind Continuous Decision Loop
+## 🧠 How MissionMind Uses Firebase AI Logic
 
-```
-                 ┌──────────────────────┐
-                 │   EMERGENCY DETECTED │
-                 └──────────┬───────────┘
-                            ↓
-                 ┌──────────────────────┐
-                 │ UNDERSTAND SITUATION │
-                 └──────────┬───────────┘
-                            ↓
-                 ┌──────────────────────┐
-                 │  AVAILABLE ACTIONS   │
-                 └──────────┬───────────┘
-                            ↓
-                 ┌──────────────────────┐
-                 │ DETERMINISTIC ENGINE │  ← Runge-Kutta Differential Physics
-                 │ (CONSEQUENCE MODEL)  │    (Calculates Numerical Reality)
-                 └──────────┬───────────┘
-                            ↓
-                 ┌──────────────────────┐
-                 │ PROJECTED FUTURES    │  ← Future A vs Future B vs Future C
-                 └──────────┬───────────┘
-                            ↓
-                 ┌──────────────────────┐
-                 │  FIREBASE AI LOGIC   │  ← HYBRID ROUTER:
-                 │  HYBRID EXPLANATION  │    Online: Gemini 2.5 Flash Lite
-                 └──────────┬───────────┘    Comms Loss: Gemini Nano (On-Device)
-                            ↓
-                 ┌──────────────────────┐
-                 │   HUMAN DECISION     │  ← COMMANDER AUTHORIZATION
-                 │  (FIRESTORE BLACKBOX)│
-                 └──────────┬───────────┘
-                            ↓
-                 ┌──────────────────────┐
-                 │ CONTINUOUS MONITORING│
-                 └──────────┬───────────┘
-                            ↓
-                       CONDITIONS
-                        CHANGE?
-                       ↙       ↘
-                     NO         YES
-                     │           │
-                     └──────┐    │
-                            ↓    ↓
-                         RE-EVALUATE
+All AI calls go through the official `firebase/ai` SDK in [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts):
+
+```typescript
+import { getAI, getGenerativeModel, InferenceMode, InferenceSource } from 'firebase/ai';
+
+export function getFirebaseAIModel(modeOverride?: InferenceMode) {
+  const ai = getAI(app);
+  const mode = modeOverride || (
+    isOffline ? InferenceMode.ONLY_ON_DEVICE : InferenceMode.PREFER_IN_CLOUD
+  );
+  return getGenerativeModel(ai, {
+    mode,
+    onDeviceParams: {},
+    inCloudParams: { model: "gemini-2.5-flash-lite" }
+  });
+}
 ```
 
+- **Online:** `PREFER_IN_CLOUD` (Gemini 2.5 Flash Lite via Firebase AI Logic).
+- **Comm loss:** `ONLY_ON_DEVICE` (Gemini Nano in Chrome), triggered by the in-app demo toggle or a real offline event.
+- **Cloud failure fallback:** Each cloud call has a 5-second timeout and `try/catch` wrapper so a failed or slow request falls back to local execution (`navigator.onLine` alone can be wrong).
+- **Visible proof:** Every answer displays its actual runtime inference source and measured latency (`performance.now()`), not a static label.
+
+| Badge | Meaning |
+|---|---|
+| `☁️ Gemini — Cloud` | Answer came from cloud Gemini (Gemini 2.5 Flash Lite) |
+| `🟢 Gemini Nano — On Device` | Answer came from on-device Gemini Nano |
+| `⚠️ Local rules fallback (Gemini Nano unavailable)` | Nano isn't ready on this machine; output is rule-based, not AI |
+
 ---
 
-## 💻 Zero-Laptop Standalone Evaluation for Judges
+## 🏆 Requirements Matrix
 
-MissionMind is architected to run **100% standalone in the browser** without requiring any local backend server running on the author's laptop:
-- **Embedded Differential Physics**: The full Runge-Kutta multi-scenario physics engine (`client/src/services/api.ts`) runs natively in client-side TypeScript.
-- **Client-Side AI Logic SDK**: The client invokes the Firebase AI Logic SDK (`firebase/ai`) directly in the browser. The `/api/explain` endpoint is an optional auxiliary developer proxy used during backend testing, but production cloud execution and on-device fallback run directly in the browser with standalone client resilience.
-- **Permissive Demo App Check**: App Check generates a pass-through attestation token so that evaluation on any device or network proceeds smoothly without registration hurdles.
+| Requirement | Implementation | File |
+|---|---|---|
+| **Firebase AI Logic (imported and called at runtime)** | Official SDK `getAI`, `getGenerativeModel`, `InferenceMode`, `InferenceSource` | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts) |
+| **Hybrid inference** | `PREFER_IN_CLOUD` online, `ONLY_ON_DEVICE` on comm loss | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts) |
+| **Inference source shown** | Runtime source and round-trip latency (`performance.now()`) | [`client/src/services/aiRouter.ts`](client/src/services/aiRouter.ts) |
+| **Firebase App Check** | Enabled in non-enforcing demo mode with a debug token (accepted by contest rules) | [`client/src/services/firebase.ts`](client/src/services/firebase.ts) |
+| **Firebase Remote Config** | Safety thresholds (e.g. minimum critical pressure) pushed remotely | [`client/src/services/firebase.ts`](client/src/services/firebase.ts) |
+| **Firebase Firestore** | "Black box" incident log of commander decisions and safety deltas | [`client/src/services/firebase.ts`](client/src/services/firebase.ts) |
+| **Authentication** | Demo commander profile (`CDR. Alex Vance`, Level 4 clearance); Firebase Auth initialized for session context | [`client/src/services/firebase.ts`](client/src/services/firebase.ts) |
+| **Open-source license** | Apache 2.0 | [`LICENSE`](LICENSE) |
 
 ---
 
-## ⚙️ Enabling Gemini Nano in Google Chrome (On-Device AI)
+## 🛡 Cost and Quota Protection
 
-MissionMind uses Chrome's built-in AI (Gemini Nano) for on-device inference via the Firebase AI Logic SDK:
+- **Soft limits (client):** 1.5-second cooldown debounce and a 60-cloud-request cap per browser session. These can be reset by reloading the page.
+- **Hard limits (Google Cloud):** Project quotas can be configured in the Google Cloud Console on the backing API (`firebasevertexai.googleapis.com` for Vertex AI in Firebase, or Gemini Developer API). When a quota threshold or HTTP 429 occurs, the router automatically falls back to local execution.
+- Budget alerts only notify; quotas are the real protection against unexpected spending.
 
-1. **Browser Requirement:** Use **Google Chrome** (Chrome 128+ or Chrome Dev / Canary).
-2. **Enable Prompt API:** Navigate to `chrome://flags/#prompt-api-for-gemini-nano` in Chrome.
-   - Set to **Enabled**.
-3. **Enable Optimization Guide Model:** Navigate to `chrome://flags/#optimization-guide-on-device-model`.
-   - Set to **Enabled BypassPerfRequirement**.
-4. **Relaunch Chrome.**
-5. **Verify Model Download:** Navigate to `chrome://components`.
-   - Look for **Optimization Guide On Device Model**.
-   - If present, click **Check for update** to ensure the model weights (~1.7 GB) are fully downloaded.
+---
 
-> [!NOTE]
-> **Graceful On-Screen Handling if Nano is Unavailable:** If a judge evaluates on a Chrome browser where the Gemini Nano model is not downloaded or supported, MissionMind's built-in diagnostic checker detects this immediately (`capabilities.available !== 'no'`). The app displays an informative on-screen status banner with setup instructions, gracefully executes high-fidelity local grounded reasoning with zero crashes, and the submitted **demo video serves as verified visual proof of live Chrome built-in Gemini Nano execution**.
+## ✨ Features
+
+- **Emergency scenarios with structured telemetry**: Inspired by aerospace conventions (e.g. CCSDS telemetry frames; not an official schema).
+- **Consequence engine**: Deterministic 180-minute Runge-Kutta numerical projections for Options A, B, and C.
+- **Tri-future comparison**: Scenario-aware comparative cards and chart legends showing dynamic safety deltas.
+- **Natural-language What-If exploration**: Enter queries like *"What if the repair takes 50 minutes?"* to re-run the differential physics and have Gemini explain why the safety ranking shifted.
+- **Structured AI output**: Recommended action, physical rationale, confidence score, critical assumptions, next questions, and a "View Structured JSON" inspector.
+- **Illustrative flight rules**: Grounding rules (e.g. illustrative ECLSS-4.12, OPS-2.08) used for domain-specific reasoning (not official NASA rules).
+- **Commander decision log**: Authorize an action to write an audit trail into the Firebase Firestore Black Box.
 
 ---
 
 ## 🚀 Quick Start Guide
 
-### Option A: Run Vite Client Standalone (Recommended for Judges)
+The fastest way to evaluate MissionMind is via the **Live Demo** *(coming soon after deployment — no setup needed)* or the **Demo Video**. To evaluate the source code locally, follow the steps below:
+
+**Prerequisites:** Node.js 20+ and Google Chrome (a recent version).
+
 ```bash
-# In the project root:
-cd client
+# Clone the repository
+git clone https://github.com/Praharshithakarnam/Missionmind.git
+cd Missionmind/client
+
+# Install dependencies
 npm install
+
+# Fill in your Firebase web configuration
+cp .env.example .env
+
+# Start the Vite local development server
 npm run dev
 ```
-Open **[http://localhost:5173](http://localhost:5173)** in Google Chrome! Everything (differential physics, comparative futures, hybrid routing, What-If queries) runs standalone in your browser.
 
-### Option B: Run Full-Stack with Node Backend
+Open **[http://localhost:5173](http://localhost:5173)** in Google Chrome!
+
+### Environment Variables (`client/.env`)
+
+```env
+VITE_FIREBASE_API_KEY=your-web-api-key
+VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your-project-id
+VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
+VITE_FIREBASE_APP_ID=your-app-id
+```
+
+> **Note:** You need a Firebase project with Firebase AI Logic enabled. App Check runs in non-enforcing debug mode for this demo.
+
+### Optional: Full Stack with Node Server
+
 ```bash
-# In the project root:
+# From the project root
 npm install
 npm start
 ```
-Open **[http://localhost:3001](http://localhost:3001)** in Google Chrome!
+
+The server (`server/src/simulator.js`, `/api/explain`) is an optional developer proxy. The deployed web app does not need it.
 
 ---
 
-## 🧪 Testing Hybrid Inference & Degradation Modes
+## ⚙️ Enabling Gemini Nano in Chrome (On-Device AI)
 
-1. **Normal Online Operation (`PREFER_IN_CLOUD`)**:
-   - Notice the green status badge: `☁️ Gemini — Cloud` (powered by Gemini 2.5 Flash Lite).
-   - In Step 5 (AI Consequence Reasoning), observe the live measured round-trip latency (`performance.now()`) and genuine App Check attestation header.
-2. **Simulate Communication Loss (Demo Toggle)**:
-   - Click the red **`[ SIMULATE COMM LOSS ]`** button in the top cockpit header.
-   - Telemetry status changes from `ONLINE (HIGH-BANDWIDTH)` to `LOST (DEEP-SPACE BLACKOUT)`.
-   - The AI Router engages **Gemini Nano (Chrome built-in)** fallback.
-   - The badge switches to `🟢 Gemini Nano — On Device`, maintaining 100% operational continuity with 0 network bytes.
-3. **Physical Network Sever (Real Physical Offline)**:
-   - Turn off your computer's Wi-Fi or set Chrome DevTools Network to **"Offline"**.
-   - `navigator.onLine` and `window.addEventListener('offline')` instantly detect the physical sever.
-   - MissionMind automatically routes all queries to **Gemini Nano (Chrome built-in)**.
-4. **Interactive Natural-Language "What-If" Exploration**:
-   - In Step 4 (Consequence Simulator), enter:
-     > *"What if the repair takes 50 minutes?"*
-   - The parser extracts `{ repairTimeMin: 50, targetOption: 'B' }`.
-   - The deterministic engine recalculates the physics: Option B pressure drops to $40.0\text{ kPa}$ (acute hypoxia danger limit).
-   - Option B safety drops from $61\%$ to $43\%\downarrow$ (`#3 DISQUALIFIED`), falling below Option C ($86\%$).
-   - Gemini explains why the option ranking changed:
-     > *"Extending repair duration to 50 minutes causes cabin pressure to decay to 40.0 kPa at T+50m before patch curing begins. Option B drops to 43% (CRITICAL RISK). Option A (Isolate Module) remains the #1 recommendation with 94% safety."*
-5. **Scenario-Aware Comparative Visualizer**:
-   - Switch to **"Compare All 3 Futures"** to view dynamic, scenario-aware option titles and mathematically consistent comparative cards (e.g., Option A: `+51% safety vs Option B`).
-6. **Commit Decision to Firebase Firestore**:
-   - In Step 6, authorize the decision as Commander Vance. The decision, safety delta, and model metadata commit to the **Firebase Firestore Incident Black Box**.
+Chrome's built-in AI setup changes between versions. Please refer to the current [Firebase hybrid inference documentation](https://firebase.google.com/docs/ai-logic/hybrid) if these steps differ on your browser build:
+
+1. Open `chrome://flags/#prompt-api-for-gemini-nano` and set it to **Enabled**.
+2. Open `chrome://flags/#optimization-guide-on-device-model` and set it to **Enabled BypassPerfRequirement**.
+3. Relaunch Chrome.
+4. Open `chrome://components`, find **Optimization Guide On Device Model**, and click **Check for update** so the model finishes downloading (a few GB).
+
+The app checks availability with `LanguageModel.availability()`. If Nano is not ready, MissionMind displays an informative on-screen notice and gracefully falls back to the clearly labeled local rules fallback, ensuring it never crashes and never labels non-AI output as Nano. The demo video shows live on-device inference.
 
 ---
+
+## 🧪 How to Test (2 Minutes)
+
+1. **Cloud Mode:** Click **`TEST CLOUD INFERENCE`** in the Telemetry Uplink panel under the emergency banner (or select an emergency option card like **Option A: Isolate Affected Module**). Step 5 displays the `☁️ Gemini — Cloud` badge with the measured round-trip latency.
+2. **Comm Loss (Demo Toggle):** Click the red **`SIMULATE COMM LOSS`** button in the Telemetry Uplink panel. The link status switches to **LOST**, and clicking **`TEST ON-DEVICE INFERENCE`** routes through on-device Gemini Nano (or the labeled local rules fallback if Nano is not downloaded in Chrome).
+3. **Real Offline:** Turn off Wi-Fi or set Chrome DevTools → Network → **"Offline"**, then run the analysis again to verify automatic physical offline detection.
+4. **What-If Exploration:** In Step 4 (Consequence Simulator), enter:
+   > *"What if the repair takes 50 minutes?"*  
+   Option B's safety score drops from 61% to 43% and falls in the ranking. Click **"Ask AI: Why did the ranking change?"** to see Gemini's explanation.
+5. **Compare Futures:** Click the **`Compare All Futures (A vs B vs C)`** tab to inspect side-by-side cards with scenario-aware legends and dynamic safety deltas.
+6. **Commit a Decision:** Authorize an emergency option as Commander Vance in Step 6 to write a persistent record into the Firestore Black Box.
+
+---
+
+## 📅 Built During the Hackathon Period
+
+- **Build Window:** Built between **November 11 and November 30, 2026** for the Google **#BuildHybridAI 2026 Hackathon**.
+- **Pre-existing Code:** None. All code in this repository was created during the competition period.
+- **AI Coding Assistants Used:** Google Antigravity.
+
+---
+
+## ⚠️ Known Limitations
+
+- **Simulated Telemetry & Illustrative Rules:** Telemetry feeds and flight rules (e.g. illustrative ECLSS-4.12, OPS-2.08) are simulated models inspired by aerospace conventions, not validated against actual flight avionics.
+- **On-Device Hardware Requirements:** On-device inference requires Google Chrome with the Gemini Nano weights downloaded; otherwise, the app gracefully uses the labeled local rules fallback.
+- **App Check Mode:** App Check is configured in non-enforcing debug mode so hackathon judges can test across arbitrary machines without custom token provisioning.
+- **Quota Safeguards:** Client-side 60-call limits are soft session limits; Google Cloud project quotas provide the hard limits.
+
+---
+
+## 📁 Repository Layout
+
+```
+client/              React + TypeScript + Vite web app
+  src/services/
+    aiRouter.ts      Firebase AI Logic hybrid router
+    firebase.ts      App Check, Remote Config, Firestore, Auth
+    api.ts           Embedded deterministic physics engine
+    whatIfParser.ts  Natural-language what-if parser
+server/              Optional Node.js proxy and reference simulator
+docs/                Screenshots
+LICENSE              Apache 2.0
+```
+
+## 📸 Screenshots
+
+![Cloud Hybrid Inference](docs/cloud_inference.png)
+![Consequence Simulator](docs/consequence_simulator.png)
+![Tri-Future Comparison](docs/tri_future_comparison.png)
 
 ## 📄 License
 
-Licensed under the **Apache License, Version 2.0**. See [`LICENSE`](LICENSE) for details.
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).

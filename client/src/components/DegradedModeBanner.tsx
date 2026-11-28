@@ -136,9 +136,9 @@ export const DegradedModeBanner: React.FC<DegradedModeBannerProps> = ({
           <span>
             {isBlackout
               ? (hybridStatus?.isNanoAvailable
-                  ? "HYBRID FALLBACK ENGAGED: Cloud connection severed. MissionMind has dynamically routed all emergency consequence calculations to Gemini Nano (Chrome built-in) running locally on-device. Zero network requests required."
-                  : "LOCAL RULES FALLBACK ENGAGED: Cloud connection severed and Gemini Nano is not ready in this Chrome browser. MissionMind has dynamically engaged the deterministic aerospace rules engine running locally in-browser. Zero network requests required.")
-              : "FIREBASE AI LOGIC READY: Dynamic routing between Cloud Gemini 2.5 Flash Lite and local Gemini Nano (Chrome built-in). If connection degrades, autonomous on-device fallback engages with 0ms interruption."}
+                  ? "HYBRID FALLBACK ENGAGED: Cloud connection severed. MissionMind has routed emergency consequence reasoning to Gemini Nano (Chrome built-in) via the network-independent local path."
+                  : "LOCAL RULES FALLBACK ENGAGED: Cloud connection severed and Gemini Nano is not ready in this Chrome browser. MissionMind has engaged the local deterministic aerospace rules engine.")
+              : "FIREBASE AI LOGIC READY: Dynamic routing between Cloud Gemini 2.5 Flash Lite and local Gemini Nano (Chrome built-in). If connection degrades, MissionMind can switch to the available on-device inference path."}
           </span>
         </div>
         <div className="flex items-center gap-3 text-[10px]">
