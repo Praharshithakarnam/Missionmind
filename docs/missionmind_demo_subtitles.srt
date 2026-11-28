@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:15,000
+In a spaceflight emergency, the crew has checklists, but not time to answer one question: what happens next if we choose option A, B or C? MissionMind shows the consequences before the commander decides.
+
+2
+00:00:15,000 --> 00:00:35,000
+A deterministic physics engine simulates each option. Gemini never calculates numbers. It only explains the results.
+
+3
+00:00:35,000 --> 00:01:00,000
+Online, Firebase AI Logic routes to Gemini 2.5 Flash Lite in the cloud. This badge comes from the actual response, and the latency is measured live.
+
+4
+00:01:00,000 --> 00:01:25,000
+Now we lose the link, like a real deep-space blackout. Firebase AI Logic switches to Gemini Nano, running on-device in Chrome, with no network request.
+
+5
+00:01:25,000 --> 00:01:45,000
+This isn't just a button. With the network really off, it still answers on-device.
+
+6
+00:01:45,000 --> 00:01:55,000
+Under the hood it's the Firebase AI Logic SDK: prefer cloud when connected, on-device when not.
+
+7
+00:01:55,000 --> 00:02:20,000
+Here are all three futures side by side. What if the repair takes 50 minutes? Option B drops from 61 to 43 percent, and the AI explains why the ranking changed.
+
+8
+00:02:20,000 --> 00:02:35,000
+The commander makes the final call, and every decision is logged. MissionMind: see the consequences, make the decision. It's a prototype, not real flight software.
