@@ -13,21 +13,21 @@ A deterministic physics engine simulates each option. Gemini never calculates nu
 Online, Firebase AI Logic routes to Gemini 2.5 Flash Lite in the cloud. This badge comes from the actual response, and the latency is measured live.
 
 4
-00:01:00.000 --> 00:01:25.000
+00:01:00.000 --> 00:01:22.000
 Now we lose the link, like a real deep-space blackout. Firebase AI Logic switches to Gemini Nano, running on-device in Chrome, with no network request.
 
 5
-00:01:25.000 --> 00:01:45.000
+00:01:22.000 --> 00:01:42.000
 This isn't just a button. With the network really off, it still answers on-device.
 
 6
-00:01:45.000 --> 00:01:55.000
+00:01:42.000 --> 00:01:52.000
 Under the hood it's the Firebase AI Logic SDK: prefer cloud when connected, on-device when not.
 
 7
-00:01:55.000 --> 00:02:20.000
+00:01:52.000 --> 00:02:17.000
 Here are all three futures side by side. What if the repair takes 50 minutes? Option B drops from 61 to 43 percent, and the AI explains why the ranking changed.
 
 8
-00:02:20.000 --> 00:02:35.000
+00:02:17.000 --> 00:02:30.000
 The commander makes the final call, and every decision is logged. MissionMind: see the consequences, make the decision. It's a prototype, not real flight software.
